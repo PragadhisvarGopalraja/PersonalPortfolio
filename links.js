@@ -3,7 +3,8 @@ const EMAIL = "pgopalra@purdue.edu";
 // ---------- Resume popup ----------
 const style = document.createElement("style");
 style.textContent = `
-  #resumeBox { width: min(800px, 90vw); height: 85vh; padding: 0; border: none;
+  #resumeBox { position: fixed; inset: 0; margin: auto;
+               width: min(800px, 90vw); height: 85vh; padding: 0; border: none;
                border-radius: 12px; overflow: hidden; background: #fff; }
   #resumeBox::backdrop { background: rgba(0, 0, 0, 0.6); }
   #resumeBox iframe { width: 100%; height: calc(100% - 44px); border: none; }
@@ -19,10 +20,10 @@ const box = document.createElement("dialog");
 box.id = "resumeBox";
 box.innerHTML = `
   <div id="resumeBar">
-    <a href="resume.pdf" target="_blank">Open in new tab</a>
+    <a id="resumeTab" target="_blank">Open in new tab</a>
     <button id="closeResume" aria-label="Close">✕</button>
   </div>
-  <iframe src="resume.pdf" title="Resume"></iframe>
+  <iframe title="Resume"></iframe>
 `;
 document.body.appendChild(box);
 
@@ -38,8 +39,10 @@ document.addEventListener("click", (e) => {
   const link = e.target.closest("a");
   if (!link || box.contains(link)) return;
 
-  if (link.pathname.endsWith("resume.pdf")) {
+  if (link.pathname.toLowerCase().endsWith("resume.pdf")) {
     e.preventDefault();
+    box.querySelector("iframe").src = link.href;
+    box.querySelector("#resumeTab").href = link.href;
     box.showModal();
   } else if (link.protocol === "mailto:") {
     e.preventDefault();
